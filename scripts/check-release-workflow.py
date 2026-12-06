@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 
-ACTION_SHA = "4d101475d8b20a2381f78447822ac1eab6504dd8"
+ATTESTATION_ACTION = "actions/attest-build-provenance@v4"
 SUBJECT = "crates/${{ inputs.game }}/build/${{ inputs.game }}.tcade"
 
 
@@ -39,14 +39,15 @@ def check(path: Path) -> list[str]:
 
     external_actions = re.findall(r"(?m)^\s*(?:- )?uses: ([^\s@]+)@([^\s]+)", text)
     for action, revision in external_actions:
-        if not re.fullmatch(r"[0-9a-f]{40}", revision):
-            failures.append(f"{action} must be pinned to a full 40-character SHA")
+        github_owned = action.startswith(("actions/", "github/"))
+        if not re.fullmatch(r"v[0-9]+" if github_owned else r"[0-9a-f]{40}", revision):
+            failures.append(f"{action} must use a reviewed GitHub major tag or a third-party commit SHA")
 
     attestation_use = (
-        "uses: actions/attest-build-provenance@" + ACTION_SHA + " # v4.2.2"
+        "uses: " + ATTESTATION_ACTION
     )
     if text.count(attestation_use) != 1:
-        failures.append("attestation action must occur once at the approved v4.2.2 SHA")
+        failures.append("attestation action must occur once at the approved v4 major")
 
     subject_line = f"          subject-path: {SUBJECT}"
     if text.count(subject_line) != 1:

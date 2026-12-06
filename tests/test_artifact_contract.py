@@ -5,7 +5,7 @@ import unittest
 import zipfile
 
 
-spec=importlib.util.spec_from_file_location('artifact_contract',Path(__file__).with_name('check-artifacts.py'))
+spec=importlib.util.spec_from_file_location('artifact_contract',Path(__file__).parents[1]/'scripts/check-artifacts.py')
 contract=importlib.util.module_from_spec(spec);spec.loader.exec_module(contract)
 
 
