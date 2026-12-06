@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 3b070358a28eb7845a5bd2097734dc62ade15b083c31dca796bde7d33faeb46f -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 0c297c64a4242e415acf989b34d64969a94a5f8194bf96eba0764b4e06cefbfe -->
 
 # termcade games
 
@@ -20,16 +20,14 @@ The contributor installer reads its reviewed CLI source and security pins from `
 
 ## Contributor verification
 
-Tool versions and native tasks live in `mise.toml`. Prepare the pinned helper source and run the complete gate:
+Tool versions and native tasks live in the locked Mise configuration. The setup task verifies the signed Akros runtime and the released Termcade authoring CLI.
 
 ```sh
-git clone https://github.com/nicodes/tools.git .ci-tools
-git -C .ci-tools checkout --detach 71540eb673ebd47162de3b78bb6ffbf77605d2ab
-mise install
+mise run setup
 mise run check
 ```
 
-Native build and test commands retain source and output checks, with receipts in `.artifacts/verification`. Existing product release rules and artifacts remain owned by this repository. End users install the product’s published distribution.
+The full check runs Rust and WASI tests, checks the signed publication workflow, audits dependencies, and verifies that the three archives contain the exact manifests and compiled WebAssembly modules.
 
 ## Contributor task interface
 

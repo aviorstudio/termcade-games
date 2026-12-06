@@ -1,61 +1,74 @@
 [tools]
-"python" = "3.13.11"
-"rust" = "1.94.0"
-"node" = "26.7.0"
-"cargo:cargo-audit" = "0.22.2"
-"actionlint" = "1.7.12"
-"shellcheck" = "0.11.0"
+python = "3.13.11"
+rust = "1.94.0"
+node = "26.7.0"
+"aqua:rustsec/rustsec/cargo-audit" = "0.22.2"
+actionlint = "1.7.12"
+shellcheck = "0.11.0"
+"github:nicodes/akros" = "0.0.17"
+gh = "2.83.0"
+gitleaks = "8.30.1"
 
 [env]
-TOOLS_ROOT = "{{ get_env(name='TOOLS_ROOT', default=config_root ~ '/.ci-tools') }}"
 RUSTUP_TOOLCHAIN = "1.94.0"
 CARGO_TARGET_DIR = "{{ get_env(name='CARGO_TARGET_DIR', default=config_root ~ '/.artifacts/rust-target') }}"
 CARGO_BUILD_JOBS = "2"
 CARGO_INCREMENTAL = "0"
 PYTHONDONTWRITEBYTECODE = "1"
 
-[tasks."install"]
-run = ["rustup component add --toolchain 1.94.0 rustfmt clippy", "rustup target add --toolchain 1.94.0 wasm32-wasip1", "cargo fetch --locked", "python3 scripts/install-termcade.py"]
+[settings.task]
+run_auto_install = false
 
-[tasks."lint"]
-run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets --locked -- -D warnings", "python3 scripts/check-release-workflow.py .github/workflows/release.yml", "actionlint", "shellcheck scripts/build.sh scripts/test.sh"]
+[tasks.help]
+description = "List the game's contributor tasks"
+run = "printf '%s\\n' 'mise run setup' 'mise run check' 'mise run lint' 'mise run build' 'mise run test' 'mise run clean'"
 
-[tasks."unit"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" test --name unit --artifact crates/asteroid/build --artifact crates/brickough/build --artifact crates/tetris/build -- mise run _unit"
-depends = ["install"]
+[tasks.setup]
+description = "Prepare the locked toolchain, dependencies, and Termcade CLI"
+run = ["mise install --locked", "mise exec -- akros --fetch", "mise run install"]
 
-[tasks."build"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" build --name build --artifact crates/asteroid/build --artifact crates/brickough/build --artifact crates/tetris/build -- mise run _build"
-depends = ["install"]
+[tasks.install]
+description = "Prepare Rust's native tests and WASIp1 build target"
+run = ["rustup component add --toolchain 1.94.0 rustfmt clippy", "rustup target add --toolchain 1.94.0 wasm32-wasip1", "cargo fetch --locked", "python3 -I -B scripts/install-termcade.py"]
 
-[tasks."vuln"]
-run = ["cargo audit --deny warnings --file Cargo.lock --db .artifacts/advisory-db"]
+[tasks.lint]
+description = "Check Rust, shell, workflow and marketplace release policy"
+run = ["cargo fmt --all --check", "cargo clippy --workspace --all-targets --locked -- -D warnings", "python3 -I -B scripts/check-release-workflow.py .github/workflows/release.yml", "actionlint", "shellcheck scripts/build.sh scripts/test.sh", "akros check"]
 
-[tasks."artifact-check"]
-run = "python3 scripts/check-artifacts.py"
+[tasks.build]
+description = "Build the three independent game archives"
+run = "bash scripts/build.sh"
+
+[tasks.unit]
+description = "Run gameplay, golden-replay, WASI, package and catalog checks"
+run = "bash scripts/test.sh"
+
+[tasks.vuln]
+description = "Audit the locked Rust dependencies"
+run = "cargo audit --deny warnings --file Cargo.lock --db .artifacts/advisory-db"
+
+[tasks."test:lint"]
+description = "Validate source and marketplace release configuration"
+depends = ["lint"]
+
+[tasks."test:security"]
+description = "Audit the locked packages and scan game source"
+run = ["mise run vuln", "gitleaks dir --redact --no-banner --max-target-megabytes=4 --config .gitleaks.toml ."]
+
+[tasks.artifact-check]
+description = "Validate the exact built game packages"
 depends = ["build"]
+run = "python3 -I -B scripts/check-artifacts.py"
 
-[tasks."clean"]
-run = "python3 \"$TOOLS_ROOT/helpers/clean.py\" --path dist --path target --path .artifacts/build --path .artifacts/rust-target --path .artifacts/advisory-db --path crates/asteroid/build --path crates/brickough/build --path crates/tetris/build"
+[tasks.test]
+description = "Run native tests, build validation reactors and check the WASI ABI"
+depends = ["test:lint", "test:security"]
+run = "mise run unit"
 
-[tasks."_build"]
-run = ["bash scripts/build.sh"]
-hide = true
+[tasks.check]
+description = "Run the complete package, security and source gates"
+run = ["mise run test", "mise run artifact-check"]
 
-[tasks."_unit"]
-run = ["bash scripts/test.sh"]
-hide = true
-
-[tasks."_test-stages"]
-run = [{"task" = "unit"}]
-hide = true
-
-[tasks."test"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" session --test unit -- mise run _test-stages"
-
-[tasks."_check-stages"]
-run = [{"task" = "install"}, {"task" = "lint"}, {"task" = "unit"}, {"task" = "build"}, {"task" = "artifact-check"}, {"task" = "vuln"}]
-hide = true
-
-[tasks."check"]
-run = "python3 \"$TOOLS_ROOT/helpers/verification.py\" session --test unit -- mise run _check-stages"
+[tasks.clean]
+description = "Remove only declared game and tool outputs"
+run = "akros clean dist target .artifacts/build .artifacts/rust-target .artifacts/advisory-db crates/asteroid/build crates/brickough/build crates/tetris/build"
