@@ -12,7 +12,6 @@ updates:
       - '*'
       exclude-patterns:
       - nicodes/akros*
-      - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
       - '*clerk*'
       - '*pocketbase*'
@@ -40,7 +39,6 @@ updates:
       - nicodes/akros*
     managed-releases:
       patterns:
-      - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
       update-types:
       - minor
@@ -51,7 +49,6 @@ updates:
       - '*'
       exclude-patterns:
       - nicodes/akros*
-      - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
       - '*clerk*'
       - '*pocketbase*'
@@ -93,7 +90,6 @@ updates:
       - '*'
       exclude-patterns:
       - nicodes/akros*
-      - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
       - '*clerk*'
       - '*pocketbase*'
@@ -119,7 +115,6 @@ updates:
     managed-releases:
       patterns:
       - nicodes/akros*
-      - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
       update-types:
       - minor
@@ -130,7 +125,6 @@ updates:
       - '*'
       exclude-patterns:
       - nicodes/akros*
-      - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
       - '*clerk*'
       - '*pocketbase*'
