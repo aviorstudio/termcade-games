@@ -1,5 +1,8 @@
-version = 1
-stack = "github-actions"
+version = 2
+
+[[recipes]]
+name = "rust-package"
+path = "."
 
 [merge]
 mode = "auto"
