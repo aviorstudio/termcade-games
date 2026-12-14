@@ -16,3 +16,4 @@ termcade-game-random = { path = "../random" }
 [dev-dependencies]
 serde_json.workspace = true
 sha2.workspace = true
+hex.workspace = true

@@ -20,7 +20,7 @@ fn replay<G: termcade_sdk::Game>(fixture: &str, factory: impl Fn(i64)->G) {
                 assert_eq!(serde_json::to_value(g.hud()).unwrap(),frame["hud"],"HUD: {context}");
                 canvas.clear();g.draw(&mut canvas);let mut hash=Sha256::new();
                 for pixel in canvas.pixels(){hash.update(pixel.0.to_le_bytes());}
-                assert_eq!(format!("{:x}",hash.finalize()),frame["pixels"].as_str().unwrap(),"pixels: {context}");
+                assert_eq!(hex::encode(hash.finalize()),frame["pixels"].as_str().unwrap(),"pixels: {context}");
             }
             match tick {
                 0=>g.handle_key(Key::Left),2=>g.handle_key_up(Key::Left),
