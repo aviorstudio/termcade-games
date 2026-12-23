@@ -5,7 +5,7 @@ node = "26.7.0"
 "aqua:rustsec/rustsec/cargo-audit" = "0.22.2"
 actionlint = "1.7.12"
 shellcheck = "0.11.0"
-"github:nicodes/akros" = "0.8.0"
+"github:nicodes/akros" = "0.10.0"
 gh = "2.83.0"
 gitleaks = "8.30.1"
 
@@ -43,17 +43,13 @@ run = "bash scripts/build.sh"
 description = "Run gameplay, golden-replay, WASI, package and catalog checks"
 run = "bash scripts/test.sh"
 
-[tasks.vuln]
-description = "Audit the locked Rust dependencies"
-run = "cargo audit --deny warnings --file Cargo.lock --db .artifacts/advisory-db"
-
 [tasks."test:lint"]
 description = "Validate source and marketplace release configuration"
 depends = ["lint"]
 
 [tasks."test:security"]
 description = "Audit the locked packages and scan game source"
-run = ["mise run vuln", "akros recipe security --config"]
+run = "akros recipe security --config --cargo --deny warnings"
 
 [tasks.artifact-check]
 description = "Validate the exact built game packages"
