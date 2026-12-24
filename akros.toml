@@ -16,3 +16,5 @@ managed = ["nicodes/komizo/*"]
 name = "Termcade"
 kind = "product"
 component = "termcade-games"
+[workflows]
+merge = "ci-legacy"
