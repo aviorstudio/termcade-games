@@ -18,3 +18,7 @@ kind = "product"
 component = "termcade-games"
 [workflows]
 merge = "ci-legacy"
+
+[workflows.security]
+kind = "dependency-advisory"
+daily_at_utc = "05:07"
